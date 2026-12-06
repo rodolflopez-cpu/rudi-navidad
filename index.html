@@ -556,18 +556,18 @@ var DOTS = {
   function schedule() {
     var spb = 0.19; // corchea: alegre pero tranquila
     while (mus.t < actx.currentTime + 0.6) {
-      var i = mus.step % snSeq.length, s = snSeq[i], quiet = busy || (window.speechSynthesis && speechSynthesis.speaking);
+      var i = mus.step % snSeq.length, s = snSeq[i], quiet = busy;
       if (!quiet) {
-        if (s[1]) box(hz(s[0] + 12), mus.t, 0.11, 0.5 + s[2] * 0.12);
+        if (s[1]) box(hz(s[0] + 12), mus.t, 0.2, 0.5 + s[2] * 0.12);
         var bar = Math.floor((i + 4) / 6) % SNCH.length, c = CH[SNCH[bar]], beat = (i + 4) % 6;
-        if (beat === 0) box(hz(c[0] - 12), mus.t, 0.07, 0.6);
-        if (beat === 2 || beat === 4) { box(hz(c[1]), mus.t, 0.035, 0.35); box(hz(c[2]), mus.t, 0.03, 0.35); }
-        if (beat % 2 === 0) jingle(mus.t, 0.006);
+        if (beat === 0) box(hz(c[0] - 12), mus.t, 0.13, 0.6);
+        if (beat === 2 || beat === 4) { box(hz(c[1]), mus.t, 0.06, 0.35); box(hz(c[2]), mus.t, 0.05, 0.35); }
+        if (beat % 2 === 0) jingle(mus.t, 0.01);
       }
       mus.t += spb; mus.step++;
     }
   }
-  function setMusicGain() { if (mus.master && actx) mus.master.gain.setTargetAtTime(mus.on && !busy ? 0.4 : 0, actx.currentTime, busy ? 0.05 : 0.6); }
+  function setMusicGain() { if (mus.master && actx) mus.master.gain.setTargetAtTime(mus.on && !busy ? 1 : 0, actx.currentTime, busy ? 0.05 : 0.6); }
   function musicOn() {
     if (S.music === false || !actx) return;
     musicNode(); if (!mus.master) return;
@@ -1459,7 +1459,7 @@ var DOTS = {
   function fsActive() { return !!(D.fullscreenElement || D.webkitFullscreenElement); }
   var inFrame = false; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
   var standalone = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches));
-  var APP_URL = 'https://rodolflopez-cpu.github.io/rudi-navidad/';
+  var APP_URL = 'https://rlopmar783-svg.github.io/rudi-navidad/';
   function canFs() { return !!(DE.requestFullscreen || DE.webkitRequestFullscreen) && D.fullscreenEnabled !== false; }
   function updateFs() {
     var on = fsActive(), fab = $('fsFab');
