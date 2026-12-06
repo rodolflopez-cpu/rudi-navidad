@@ -1,6 +1,6 @@
-var V = 'rudin-460f07a2c6';
+var V = 'rudin-1ab19507b2';
 var CORE = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
-var AUDIO = ["voz/p0-e665b1cf.bin", "voz/p1-e665b1cf.bin", "voz/p2-e665b1cf.bin"];
+var AUDIO = ["vozp0-2668acff.bin", "vozp1-2668acff.bin", "vozp2-2668acff.bin"];
 function fresh(u) { return new Request(u, { cache: 'reload' }); }
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE.map(fresh)); })); });
 self.addEventListener('activate', function (e) {
