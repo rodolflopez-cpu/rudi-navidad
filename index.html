@@ -1494,9 +1494,13 @@ var DOTS = {
   fixVh();
   (function visitas() {
     if (location.protocol !== 'https:' || typeof fetch === 'undefined') return;
-    var base = 'https://countapi.mileshilliard.com/api/v1/', k = 'rlopmar783-rudinavidad-visitas', first = true;
+    var first = true;
     try { first = !sessionStorage.getItem('rudin-visto'); sessionStorage.setItem('rudin-visto', '1'); } catch (e) {}
-    fetch(base + (first ? 'hit/' : 'get/') + k).then(function (r) { return r.json(); }).then(function (j) { var n = parseInt(j.value, 10); if (n > 0) $('visits').textContent = n.toLocaleString('es-ES') + (n === 1 ? ' visita' : ' visitas'); }).catch(function () {});
+    function show(n) { n = parseInt(n, 10); if (n > 0) $('visits').textContent = n.toLocaleString('es-ES') + (n === 1 ? ' visita' : ' visitas'); }
+    function get(url) { return Promise.race([fetch(url).then(function (r) { return r.json(); }), new Promise(function (_, no) { setTimeout(no, 6000); })]); }
+    // contador sin cookies ni datos personales (abacus); si falla, el antiguo countapi
+    get('https://abacus.jasoncameron.dev/' + (first ? 'hit' : 'get') + '/rlopmar783/rudinavidad').then(function (j) { if (j && j.value != null) show(j.value); else throw 0; })
+      .catch(function () { return get('https://countapi.mileshilliard.com/api/v1/' + (first ? 'hit/' : 'get/') + 'rlopmar783-rudinavidad-visitas').then(function (j) { show(j.value); }); }).catch(function () {});
   })();
   window.__RN = { GINFO: GINFO, PRAISE: PRAISE, TRY: TRY, S: function () { return S; }, startGame: startGame, startGraf: startGraf, goMenu: goMenu, GAMES: GAMES, M: M, key: key, say: say, LINES: LINES, setG: function (g) { G = g; }, getG: function () { return G; }, goCare: function () { goCare(); }, care: function () { return care; }, DBG: function () { return DBG; } };
   goSplash();

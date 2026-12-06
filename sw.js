@@ -1,4 +1,4 @@
-var V = 'rudin-1b800e7b44';
+var V = 'rudin-37f42aca7d';
 var CORE = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 var AUDIO = ["vozp0-2668acff.bin", "vozp1-2668acff.bin", "vozp2-2668acff.bin"];
 function fresh(u) { return new Request(u, { cache: 'reload' }); }
