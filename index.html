@@ -521,10 +521,10 @@ var DOTS = {
 
   /* =================== MÚSICA NAVIDEÑA Y SONIDOS (generados en el aparato) =================== */
   var mus = { on: false, master: null, timer: null, t: 0, step: 0 };
-  // «We wish you a merry Christmas» (tradicional, dominio público), caja de música alegre y tranquila: [semitono desde Do4, corcheas]
-  var SN = [[7,2],[12,2],[12,1],[14,1],[12,1],[11,1],[9,2],[9,2],[9,2],[14,2],[14,1],[16,1],[14,1],[12,1],[11,2],[7,2],[7,2],
-    [16,2],[16,1],[17,1],[16,1],[14,1],[12,2],[9,2],[7,1],[7,1],[9,2],[14,2],[11,2],[12,6],[-99,6]];
-  var SNCH = ['C', 'C', 'F', 'G', 'C', 'C', 'F', 'G', 'C', 'C'];
+  // «Jingle Bells» (J. Pierpont, 1857, dominio público), estribillo lento tipo piano: [semitono desde Do4, corcheas]
+  var SN = [[4,2],[4,2],[4,4],[4,2],[4,2],[4,4],[4,2],[7,2],[0,3],[2,1],[4,8],[5,2],[5,2],[5,3],[5,1],[5,2],[4,2],[4,2],[4,1],[4,1],[4,2],[2,2],[2,2],[4,2],[2,4],[7,4],
+    [4,2],[4,2],[4,4],[4,2],[4,2],[4,4],[4,2],[7,2],[0,3],[2,1],[4,8],[5,2],[5,2],[5,3],[5,1],[5,2],[4,2],[4,2],[4,1],[4,1],[7,2],[7,2],[5,2],[2,2],[0,8],[-99,8]];
+  var SNCH = ['C', 'C', 'C', 'C', 'F', 'C', 'G', 'G', 'C', 'C', 'C', 'C', 'F', 'C', 'G', 'C', 'C'];
   var CH = { C: [0, 4, 7], F: [5, 9, 12], G: [7, 11, 14] };
   var snSeq = []; SN.forEach(function (n) { snSeq.push([n[0], n[0] > -50, n[1]]); for (var i = 1; i < n[1]; i++) snSeq.push([n[0], false, 0]); });
   function hz(semi) { return 261.63 * Math.pow(2, semi / 12); }
@@ -554,15 +554,16 @@ var DOTS = {
       o.connect(g); g.connect(mus.master); o.start(when + k * 0.012); o.stop(when + k * 0.012 + 0.1); }
   }
   function schedule() {
-    var spb = 0.19; // corchea: alegre pero tranquila
+    var spb = 0.27; // corchea lenta y tranquila
     while (mus.t < actx.currentTime + 0.6) {
       var i = mus.step % snSeq.length, s = snSeq[i], quiet = busy;
       if (!quiet) {
         if (s[1]) box(hz(s[0] + 12), mus.t, 0.2, 0.5 + s[2] * 0.12);
-        var bar = Math.floor((i + 4) / 6) % SNCH.length, c = CH[SNCH[bar]], beat = (i + 4) % 6;
+        var bar = Math.floor(i / 8) % SNCH.length, c = CH[SNCH[bar]], beat = i % 8;
         if (beat === 0) box(hz(c[0] - 12), mus.t, 0.13, 0.6);
-        if (beat === 2 || beat === 4) { box(hz(c[1]), mus.t, 0.06, 0.35); box(hz(c[2]), mus.t, 0.05, 0.35); }
-        if (beat % 2 === 0) jingle(mus.t, 0.01);
+        if (beat === 4) box(hz(c[0] - 5), mus.t, 0.1, 0.6);
+        if (beat === 2 || beat === 6) { box(hz(c[1]), mus.t, 0.06, 0.35); box(hz(c[2]), mus.t, 0.05, 0.35); }
+        if (beat % 4 === 0) jingle(mus.t, 0.006);
       }
       mus.t += spb; mus.step++;
     }
