@@ -1331,8 +1331,9 @@ var DOTS = {
     var top = hearPill(label, function () { G.repeat(); });
     G.repeat = function () { say(mode === 'letras' ? [LINES.letterT, NAMES[item]] : mode === 'palabras' ? [LINES.wordT, item] : mode === 'puntos' ? LINES.dotsT : LINES.pathT); };
     var C = canvasStage(top), D = mode === 'letras' || mode === 'palabras' ? glyphStrokes(item, C.w, C.h) : mode === 'puntos' ? dotsStrokes(item, C.w, C.h) : pathStrokes(item, C.w, C.h);
-    var si = 0, pi = 0, adv = 0, done = false, away = 0, nagged = 0, trail = [], spd = C.u * 22, total = 0, prog = 0;
-    D.strokes.forEach(function (s) { total += s.length; }); DBG.C = C; DBG.kind = 'graf'; DBG.st = function () { var s = D.strokes[Math.min(si, D.strokes.length - 1)]; return { g: s[Math.min(pi, s.length - 1)], done: done }; };
+    var si = 0, pi = 0, done = false, away = 0, nagged = 0, total = 0;
+    var CUM = D.strokes.map(function (st) { var c = [0]; for (var i = 1; i < st.length; i++) c.push(c[i - 1] + Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1])); return c; });
+    D.strokes.forEach(function (s) { total += s.length; }); DBG.C = C; DBG.kind = 'graf'; DBG.st = function () { var s = D.strokes[Math.min(si, D.strokes.length - 1)]; var c = CUM[Math.min(si, CUM.length - 1)], k = Math.min(pi, s.length - 1), j = k; while (j < s.length - 1 && c[j] - c[k] < C.u * 6) j++; return { g: s[k], a: s[j], done: done }; };
     startLoop(function (dt) {
       var ctx = C.ctx, u = C.u; ctx.clearRect(0, 0, C.w, C.h);
       ctx.fillStyle = 'rgba(255,255,255,.88)'; roundRect(ctx, u, u, C.w - u * 2, C.h - u * 2, u * 4); ctx.fill();
@@ -1349,16 +1350,18 @@ var DOTS = {
       D.strokes.forEach(function (s, k) { if (k > si) return; var end = k < si ? s.length - 1 : pi; if (end < 1) return; ctx.beginPath(); for (var i = 0; i <= end; i++) { if (i) ctx.lineTo(s[i][0], s[i][1]); else ctx.moveTo(s[i][0], s[i][1]); } ctx.stroke(); });
       if (done) return;
       var s = D.strokes[si], g = s[Math.min(pi, s.length - 1)];
-      var tol = Math.max(34, u * 15), near = C.down && C.px != null && Math.hypot(C.px - g[0], C.py - g[1]) < tol;
-      if (C.down && C.px != null && !near) { for (var q = pi + 1; q < Math.min(s.length, pi + 40); q++) if (Math.hypot(C.px - s[q][0], C.py - s[q][1]) < tol * 0.8) { near = true; break; } }
+      var tol = Math.max(30, u * 11), look = tol * 1.6, cum = CUM[si], near = false;
+      if (C.down && C.px != null) {
+        var best = -1, bd = tol;
+        for (var q = pi; q < s.length && cum[q] - cum[pi] <= look; q++) { var dd = Math.hypot(C.px - s[q][0], C.py - s[q][1]); if (dd < bd) { bd = dd; best = q; } }
+        if (best >= 0) near = true;
+        if (best > pi) { var stepT = Math.floor(cum[best] / (tol * 0.6)) > Math.floor(cum[pi] / (tol * 0.6)); pi = best; if (stepT) sfx('tick'); }
+      }
       if (near) {
-        away = 0; adv += spd * dt;
-        var best = -1, bd = tol; for (var q2 = pi; q2 < Math.min(s.length, pi + 40); q2++) { var dd = Math.hypot(C.px - s[q2][0], C.py - s[q2][1]); if (dd < bd) { bd = dd; best = q2; } }
-        if (best > pi) { prog += best - pi; pi = best; adv = 0; if (prog % 12 < (best - pi + 1)) sfx('tick'); }
-        while (adv > 0 && pi < s.length - 1) { var a = s[pi], b = s[pi + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (adv >= d) { adv -= d; pi++; prog++; if (prog % 12 === 0) sfx('tick'); } else break; }
-        if (pi >= s.length - 1) { si++; pi = 0; adv = 0; if (si < D.strokes.length) sfx('pop'); }
+        away = 0;
+        if (cum[s.length - 1] - cum[pi] < tol * 0.35) { si++; pi = 0; if (si < D.strokes.length) sfx('pop'); }
         if (si >= D.strokes.length) { done = true; G.busy = true; sfx('win'); burst(); host('hop'); S.graf[mode] = (S.graf[mode] || 0) + 1; save(); G.round++; drawStars(); say([pick(PRAISE), LINES.grafDone]); later(function () { if (!G) return; if (G.round >= G.total) { finishGraf(); } else { G.busy = false; grafRound(); } }, 2600); return; }
-      } else { away += dt; adv = 0; if (away > 4 && Date.now() - nagged > 7000) { nagged = Date.now(); say(LINES.grafFollow); } }
+      } else { away += dt; if (away > 4 && Date.now() - nagged > 7000) { nagged = Date.now(); say(LINES.grafFollow); } }
       g = D.strokes[si][Math.min(pi, D.strokes[si].length - 1)];
       var pulse = 1 + Math.sin(Date.now() / 180) * (near ? 0.05 : 0.18);
       ctx.fillStyle = near ? 'rgba(255,209,102,.45)' : 'rgba(255,209,102,.3)'; ctx.beginPath(); ctx.arc(g[0], g[1], u * 8 * pulse, 0, 6.3); ctx.fill();
